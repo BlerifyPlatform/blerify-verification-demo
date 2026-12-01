@@ -21,6 +21,8 @@ export async function POST() {
     const qr = session.images?.qrImage ?? (await QRCode.toDataURL(link, { width: 280, margin: 1 }));
     return NextResponse.json({ transactionId: session.transaction_id, qr, link });
   } catch (e) {
+    // «fetch failed» no dice por qué falló: el código de red (ENOTFOUND, certificado, timeout…) viene en `cause`.
+    console.error('[api/start]', (e as Error).message, (e as Error).cause);
     return NextResponse.json({ error: (e as Error).message }, { status: 502 });
   }
 }
